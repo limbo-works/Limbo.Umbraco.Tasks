@@ -1,0 +1,13 @@
+
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="../.gitignore" />
+    <File Path="../debug.bat" />
+    <File Path="../LICENSE.md" />
+    <File Path="../README.md" />
+    <File Path="../release.bat" />
+    <File Path=".editorconfig" />
+    <File Path="Limbo.Umbraco.Tasks.sln.DotSettings" />
+  </Folder>
+  <Project Path="Limbo.Umbraco.Tasks/Limbo.Umbraco.Tasks.csproj" Id="5b78660d-247c-481b-93bb-20eb57a0c2f9" />
+</Solution>
