@@ -7,6 +7,48 @@ import { taskStatuses, getStatusInfo, formatDate, formatDuration, getErrorMessag
 
 import "@limbo-tasks/elements/task-result";
 
+const relativeTimeFormatter = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+
+function formatRelativeTime(value) {
+
+    if (!value) return "—";
+
+    const date = new Date(value);
+    const timestamp = date.getTime();
+
+    if (Number.isNaN(timestamp)) return "—";
+
+    const seconds = (timestamp - Date.now()) / 1000;
+    const absoluteSeconds = Math.abs(seconds);
+
+    if (absoluteSeconds < 60) {
+        return relativeTimeFormatter.format(Math.round(seconds), "second");
+    }
+
+    if (absoluteSeconds < 3600) {
+        return relativeTimeFormatter.format(Math.round(seconds / 60), "minute");
+    }
+
+    if (absoluteSeconds < 86400) {
+        return relativeTimeFormatter.format(Math.round(seconds / 3600), "hour");
+    }
+
+    if (absoluteSeconds < 604800) {
+        return relativeTimeFormatter.format(Math.round(seconds / 86400), "day");
+    }
+
+    if (absoluteSeconds < 2592000) {
+        return relativeTimeFormatter.format(Math.round(seconds / 604800), "week");
+    }
+
+    if (absoluteSeconds < 31536000) {
+        return relativeTimeFormatter.format(Math.round(seconds / 2592000), "month");
+    }
+
+    return relativeTimeFormatter.format(Math.round(seconds / 31536000), "year");
+
+}
+
 const executionModal = new UmbModalToken("Limbo.Umbraco.Tasks.ExecutionModal", {
     modal: { type: "sidebar", size: "large" }
 });
@@ -487,6 +529,17 @@ export class LimboTasksDashboardElement extends UmbLitElement {
 
     }
 
+    #renderDate(value) {
+
+        return html`
+            <span class="date-value">
+                ${formatDate(value)}
+                <small>(${formatRelativeTime(value)})</small>
+            </span>
+        `;
+
+    }
+
     #renderHeader() {
 
         return html`
@@ -746,7 +799,7 @@ export class LimboTasksDashboardElement extends UmbLitElement {
                     <small>${result.packageName ?? result.packageAlias}</small>
                 ` : nothing}
 
-                <span>${formatDate(result.startTime ?? result.createDate)}</span>
+                ${this.#renderDate(result.startTime ?? result.createDate)}
 
                 <div class="result-metadata">
 
@@ -870,8 +923,8 @@ export class LimboTasksDashboardElement extends UmbLitElement {
                 ${this.#renderMetadata("Package version", execution.packageVersion)}
                 ${this.#renderMetadata("Machine name", execution.machineName)}
                 ${this.#renderMetadata("Application ID", execution.applicationId)}
-                ${this.#renderMetadata("Start time", formatDate(execution.startTime))}
-                ${this.#renderMetadata("Create date", formatDate(execution.createDate))}
+                ${this.#renderMetadata("Start time", this.#renderDate(execution.startTime))}
+                ${this.#renderMetadata("Create date", this.#renderDate(execution.createDate))}
                 ${this.#renderMetadata("Duration", formatDuration(execution.result?.duration))}
 
             </dl>
@@ -1194,6 +1247,14 @@ export class LimboTasksDashboardElement extends UmbLitElement {
 
         .result-item > span {
             font-size: 12px;
+        }
+
+        .date-value {
+            font-size: 12px;
+        }
+
+        .date-value small {
+            margin-left: 4px;
         }
 
         .result-heading {
