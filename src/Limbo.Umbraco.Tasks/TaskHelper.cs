@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Limbo.Umbraco.Tasks.Models;
+using Limbo.Umbraco.Tasks.Models.Definitions;
 using Limbo.Umbraco.Tasks.Services;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Services;
@@ -50,15 +51,25 @@ public class TaskHelper {
     #region Member methods
 
     /// <summary>
-    /// Saves the specified task to the database.
+    /// Saves the specified task result to the database.
     /// </summary>
     /// <param name="packageAlias">The alias of the package owning the task.</param>
     /// <param name="packageVersion"></param>
     /// <param name="taskAlias">The alias of the task.</param>
-    /// <param name="task">The task to be saved.</param>
+    /// <param name="result">The task result to be saved.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
-    public virtual async Task<Guid> SaveTask(string packageAlias, string? packageVersion, string taskAlias, ITaskItem task) {
-        return await _tasksService.SaveResult(packageAlias, packageVersion, taskAlias, task);
+    public virtual async Task<Guid> SaveTask(string packageAlias, string? packageVersion, string taskAlias, ITaskItem result) {
+        return await _tasksService.SaveResult(packageAlias, packageVersion, taskAlias, result);
+    }
+
+    /// <summary>
+    /// Saves the specified task result to the database.
+    /// </summary>
+    /// <param name="task">The task definition.</param>
+    /// <param name="result">The task result to be saved.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    public virtual async Task<Guid> SaveTask(TaskDefinition task, ITaskItem result) {
+        return await _tasksService.SaveResult(task.Package.Alias, task.Package.Version, task.Alias, result);
     }
 
     #endregion

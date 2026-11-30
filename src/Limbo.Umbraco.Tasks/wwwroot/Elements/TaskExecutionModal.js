@@ -176,13 +176,13 @@ export class LimboTaskExecutionModalElement extends UmbModalBaseElement {
 
             <div class="execution-actions">
 
-                <uui-button look="secondary" label="Copy link" @click=${this.#copyLink}>
+                <uui-button look="outline" label="Copy link" @click=${this.#copyLink}>
                     <uui-icon name="icon-link"></uui-icon>
                     Copy link
                 </uui-button>
 
                 <uui-button
-                    look="secondary"
+                    look="outline"
                     color="danger"
                     label="Delete result"
                     ?disabled=${this._deleting}

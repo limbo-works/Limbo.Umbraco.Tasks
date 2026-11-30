@@ -619,7 +619,7 @@ export class LimboTasksDashboardElement extends UmbLitElement {
 
                             <div class="navigation-label">
                                 <span>${task.name}</span>
-                                <small>${task.alias}</small>
+                                <!--<small>${task.alias}</small>-->
                             </div>
 
                         </button>
