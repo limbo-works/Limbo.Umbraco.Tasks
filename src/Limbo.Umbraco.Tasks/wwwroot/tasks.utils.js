@@ -147,7 +147,7 @@ export function safeHTML(value, allowedTags = []) {
 
 }
 
-export const executionQueryParameter = "limboTaskExecution";
+export const executionQueryParameter = "execution";
 
 export function getExecutionUrl(key, href = window.location.href) {
     const url = new URL(href);

@@ -1,5 +1,6 @@
 import { html, css, nothing } from "@umbraco-cms/backoffice/external/lit";
 import { UmbModalBaseElement, umbConfirmModal } from "@umbraco-cms/backoffice/modal";
+import { UMB_NOTIFICATION_CONTEXT } from "@umbraco-cms/backoffice/notification";
 import { LimboTasksService } from "@limbo-tasks/elements/service";
 import { getStatusInfo, formatDate, formatDuration, getErrorMessage, getExecutionUrl } from "@limbo-tasks/elements/utils";
 
@@ -18,6 +19,7 @@ export class LimboTaskExecutionModalElement extends UmbModalBaseElement {
 
     #service = new LimboTasksService(this);
     #controller;
+    #notificationContext;
 
     constructor() {
         super();
@@ -27,6 +29,7 @@ export class LimboTaskExecutionModalElement extends UmbModalBaseElement {
         this._deleting = false;
         this._copyMessage = "";
         this._copyFailed = false;
+        this.consumeContext(UMB_NOTIFICATION_CONTEXT, context => this.#notificationContext = context);
     }
 
     updated(changedProperties) {
@@ -64,7 +67,10 @@ export class LimboTaskExecutionModalElement extends UmbModalBaseElement {
         try {
             await navigator.clipboard.writeText(url);
             this._copyFailed = false;
-            this._copyMessage = "Link copied to clipboard.";
+            this._copyMessage = "";
+            this.#notificationContext?.peek("positive", {
+                data: { message: "Link copied to clipboard." }
+            });
         } catch {
             this._copyFailed = true;
             this._copyMessage = "Could not copy the link. Copy it manually below.";
