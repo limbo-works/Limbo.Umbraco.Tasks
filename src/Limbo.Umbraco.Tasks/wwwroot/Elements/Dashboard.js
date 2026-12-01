@@ -57,6 +57,10 @@ const packageInfoModal = new UmbModalToken("Limbo.Umbraco.Tasks.PackageInfoModal
     modal: { type: "sidebar", size: "medium" }
 });
 
+const taskInfoModal = new UmbModalToken("Limbo.Umbraco.Tasks.TaskInfoModal", {
+    modal: { type: "sidebar", size: "small" }
+});
+
 export class LimboTasksDashboardElement extends UmbLitElement {
 
     static properties = {
@@ -297,6 +301,22 @@ export class LimboTasksDashboardElement extends UmbLitElement {
 
         try {
             await umbOpenModal(this, packageInfoModal, { data: pkg });
+        } catch {
+            // Closing the modal rejects its promise.
+        }
+
+    }
+
+    async #openTaskInfo(pkg, task) {
+
+        try {
+            await umbOpenModal(this, taskInfoModal, {
+                data: {
+                    ...task,
+                    packageName: pkg.name,
+                    packageAlias: pkg.alias
+                }
+            });
         } catch {
             // Closing the modal rejects its promise.
         }
@@ -685,20 +705,30 @@ export class LimboTasksDashboardElement extends UmbLitElement {
                 <div class="package-tasks">
 
                     ${(pkg.tasks ?? []).map(task => html`
-                        <button
-                            class="navigation-item task-item"
-                            ?data-selected=${selected && this._taskAlias === task.alias}
-                            title=${task.alias}
-                            @click=${() => this.#select(pkg.alias, task.alias)}>
+                        <div class="task-header">
+                            <button
+                                class="navigation-item task-item"
+                                ?data-selected=${selected && this._taskAlias === task.alias}
+                                title=${task.alias}
+                                @click=${() => this.#select(pkg.alias, task.alias)}>
 
-                            <uui-icon name="icon-document"></uui-icon>
+                                <uui-icon name="icon-document"></uui-icon>
 
-                            <div class="navigation-label">
-                                <span>${task.name}</span>
-                                <!--<small>${task.alias}</small>-->
-                            </div>
+                                <div class="navigation-label">
+                                    <span>${task.name}</span>
+                                </div>
 
-                        </button>
+                            </button>
+
+                            <uui-button
+                                class="task-info-button"
+                                look="secondary"
+                                compact
+                                label="Task information"
+                                @click=${() => this.#openTaskInfo(pkg, task)}>
+                                <uui-icon name="icon-info"></uui-icon>
+                            </uui-button>
+                        </div>
                     `)}
 
                 </div>
@@ -1223,6 +1253,21 @@ export class LimboTasksDashboardElement extends UmbLitElement {
         }
 
         .package-info-button {
+            flex: 0 0 auto;
+            align-self: stretch;
+        }
+
+        .task-header {
+            display: flex;
+            align-items: stretch;
+            gap: 4px;
+        }
+
+        .task-item {
+            flex: 1;
+        }
+
+        .task-info-button {
             flex: 0 0 auto;
             align-self: stretch;
         }

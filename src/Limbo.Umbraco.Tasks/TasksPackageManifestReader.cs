@@ -26,6 +26,7 @@ public class TasksPackageManifestReader : IPackageManifestReader {
                     Imports = new Dictionary<string, string> {
                         {"@limbo-tasks/elements/task-execution-modal", $"/App_Plugins/{Alias}/Elements/TaskExecutionModal.js"},
                         {"@limbo-tasks/elements/package-info-modal", $"/App_Plugins/{Alias}/Elements/PackageInfoModal.js"},
+                        {"@limbo-tasks/elements/task-info-modal", $"/App_Plugins/{Alias}/Elements/TaskInfoModal.js"},
                         {"@limbo-tasks/elements/task-result", $"/App_Plugins/{Alias}/Elements/TaskResult.js"},
                         {"@limbo-tasks/elements/service", $"/App_Plugins/{Alias}/tasks.service.js"},
                         {"@limbo-tasks/elements/utils", $"/App_Plugins/{Alias}/tasks.utils.js"}
@@ -61,6 +62,12 @@ public class TasksPackageManifestReader : IPackageManifestReader {
             Alias = $"{Alias}.PackageInfoModal",
             Name = $"{Name}: Package Information Modal",
             Element = $"/App_Plugins/{Alias}/Elements/PackageInfoModal.js",
+        };
+
+        yield return new ModalExtension {
+            Alias = $"{Alias}.TaskInfoModal",
+            Name = $"{Name}: Task Information Modal",
+            Element = $"/App_Plugins/{Alias}/Elements/TaskInfoModal.js",
         };
 
     }
