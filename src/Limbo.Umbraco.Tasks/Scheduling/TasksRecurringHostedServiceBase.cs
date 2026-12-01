@@ -20,8 +20,13 @@ public abstract class TasksRecurringHostedServiceBase : RecurringHostedServiceBa
         TaskHelper = taskHelper;
     }
 
+    [Obsolete("Use the 'SaveResult(ITaskItem task)' method instead.")]
     protected async Task<Guid> SaveTask(ITaskItem task) {
-        return await TaskHelper.SaveTask(PackageAlias, PackageVersion, TaskAlias, task);
+        return await TaskHelper.SaveResult(PackageAlias, PackageVersion, TaskAlias, task);
+    }
+
+    protected async Task<Guid> SaveResult(ITaskItem task) {
+        return await TaskHelper.SaveResult(PackageAlias, PackageVersion, TaskAlias, task);
     }
 
 }
