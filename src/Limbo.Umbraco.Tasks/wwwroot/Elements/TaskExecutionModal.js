@@ -2,7 +2,7 @@ import { html, css, nothing } from "@umbraco-cms/backoffice/external/lit";
 import { UmbModalBaseElement, umbConfirmModal } from "@umbraco-cms/backoffice/modal";
 import { UMB_NOTIFICATION_CONTEXT } from "@umbraco-cms/backoffice/notification";
 import { LimboTasksService } from "@limbo-tasks/elements/service";
-import { getStatusInfo, formatDate, formatDuration, getErrorMessage, getExecutionUrl } from "@limbo-tasks/elements/utils";
+import { getStatusInfo, formatDate, formatDuration, getErrorMessage, getExecutionUrl, safeHTML } from "@limbo-tasks/elements/utils";
 
 import "@limbo-tasks/elements/task-result";
 
@@ -150,7 +150,7 @@ export class LimboTaskExecutionModalElement extends UmbModalBaseElement {
             <div class="execution-heading">
 
                 <div>
-                    <h2>${execution.taskName}</h2>
+                    <h2>${safeHTML(execution.taskName, ["strong", "code", "u"])}</h2>
                     <small>${execution.packageAlias} / ${execution.taskAlias}</small>
                 </div>
 

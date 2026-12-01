@@ -154,7 +154,7 @@ export class LimboTaskResultElement extends UmbLitElement {
                 </uui-icon>
                 <div class="task-info">
                     <div class="task-name">
-                        ${item.name}
+                        ${safeHTML(item.name, ["strong", "code", "u"])}
                     </div>
                     <!--${item.type ? html`<div class="task-type">${item.type}</div>` : nothing}-->
                     ${item.message ? html`<div class="task-message">${safeHTML(item.message, ["strong", "code", "u"])}</div>` : nothing}
@@ -424,6 +424,11 @@ export class LimboTaskResultElement extends UmbLitElement {
         .task-name {
             font-weight: 600;
             line-height: 20px;
+            code {
+                background: #efefef;
+                padding: 2px 4px;
+                border-radius: 3px;
+            }
         }
 
         .task-type {

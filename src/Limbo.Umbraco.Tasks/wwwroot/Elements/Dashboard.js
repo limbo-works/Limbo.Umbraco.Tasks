@@ -3,7 +3,7 @@ import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import { umbConfirmModal, umbOpenModal, UmbModalToken } from "@umbraco-cms/backoffice/modal";
 
 import { LimboTasksService } from "@limbo-tasks/elements/service";
-import { taskStatuses, getStatusInfo, formatDate, formatDuration, getErrorMessage, executionQueryParameter, getExecutionUrl } from "@limbo-tasks/elements/utils";
+import { taskStatuses, getStatusInfo, formatDate, formatDuration, getErrorMessage, executionQueryParameter, getExecutionUrl, safeHTML } from "@limbo-tasks/elements/utils";
 
 import "@limbo-tasks/elements/task-result";
 
@@ -793,7 +793,7 @@ export class LimboTasksDashboardElement extends UmbLitElement {
                     <small>${formatDuration(result.duration)}</small>
                 </div>
 
-                <strong>${result.taskName ?? result.name}</strong>
+                <strong>${safeHTML(result.taskName ?? result.name, ["strong", "code", "u"])}</strong>
 
                 ${!this._packageAlias ? html`
                     <small>${result.packageName ?? result.packageAlias}</small>
@@ -909,7 +909,7 @@ export class LimboTasksDashboardElement extends UmbLitElement {
             <div class="execution-heading">
 
                 <div>
-                    <h2>${execution.taskName}</h2>
+                    <h2>${safeHTML(execution.taskName, ["strong", "code", "u"])}</h2>
                     <small>${execution.packageAlias} / ${execution.taskAlias}</small>
                 </div>
 
