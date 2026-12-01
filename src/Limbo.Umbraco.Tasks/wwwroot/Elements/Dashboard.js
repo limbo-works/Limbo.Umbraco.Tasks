@@ -3,11 +3,14 @@ import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import { umbConfirmModal, umbOpenModal, UmbModalToken } from "@umbraco-cms/backoffice/modal";
 
 import { LimboTasksService } from "@limbo-tasks/elements/service";
-import { taskStatuses, getStatusInfo, formatDate, formatDuration, getErrorMessage, executionQueryParameter, getExecutionUrl, safeHTML } from "@limbo-tasks/elements/utils";
+import { taskStatuses, getStatusInfo, formatDate, formatDuration, getErrorMessage, executionQueryParameter, packageQueryParameter, taskQueryParameter, getExecutionUrl, safeHTML } from "@limbo-tasks/elements/utils";
 
 import "@limbo-tasks/elements/task-result";
+import "@limbo-tasks/elements/package-info-modal";
+import "@limbo-tasks/elements/task-info-modal";
 
 const relativeTimeFormatter = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+const handledInfoDeepLinks = new Set();
 
 function formatRelativeTime(value) {
 
@@ -103,6 +106,8 @@ export class LimboTasksDashboardElement extends UmbLitElement {
 
     #initialized = false;
     #deepLinkKey;
+    #deepLinkModal;
+    #infoModalOpen = false;
 
     constructor() {
 
@@ -162,19 +167,12 @@ export class LimboTasksDashboardElement extends UmbLitElement {
     }
 
     async #initialize() {
-        const url = new URL(window.location.href);
-        const key = url.searchParams.get(executionQueryParameter);
-
-        // Open independently of the current filters and result page.
-        if (key !== null && this.#deepLinkKey !== key) {
-            this.#deepLinkKey = key;
-            this.#openExecution(key, true);
-        }
-
         await Promise.all([
             this.#loadPackages(),
             this.#loadResults()
         ]);
+
+        await this.#openDeepLink();
     }
 
     async #loadPackages() {
@@ -299,28 +297,102 @@ export class LimboTasksDashboardElement extends UmbLitElement {
 
     async #openPackageInfo(pkg) {
 
+        if (this.#infoModalOpen) return;
+
+        this.#infoModalOpen = true;
+        this.#deepLinkModal = `${pkg.alias}:`;
+        handledInfoDeepLinks.add(this.#deepLinkModal);
+
         try {
-            await umbOpenModal(this, packageInfoModal, { data: pkg });
+            const modal = umbOpenModal(this, packageInfoModal, { data: pkg });
+            await modal;
         } catch {
             // Closing the modal rejects its promise.
+        } finally {
+            this.#clearModalQuery(pkg.alias);
+            this.#infoModalOpen = false;
         }
 
     }
 
     async #openTaskInfo(pkg, task) {
 
+        if (this.#infoModalOpen) return;
+
+        this.#infoModalOpen = true;
+        this.#deepLinkModal = `${pkg.alias}:${task.alias}`;
+        handledInfoDeepLinks.add(this.#deepLinkModal);
+
         try {
-            await umbOpenModal(this, taskInfoModal, {
+            const modal = umbOpenModal(this, taskInfoModal, {
                 data: {
                     ...task,
                     packageName: pkg.name,
                     packageAlias: pkg.alias
                 }
             });
+            await modal;
         } catch {
             // Closing the modal rejects its promise.
+        } finally {
+            this.#clearModalQuery(pkg.alias, task.alias);
+            this.#infoModalOpen = false;
         }
 
+    }
+
+    #clearModalQuery(packageAlias, taskAlias = null) {
+
+        const url = new URL(window.location.href);
+
+        if (url.searchParams.get(packageQueryParameter) !== packageAlias) return;
+        if (taskAlias === null && url.searchParams.has(taskQueryParameter)) return;
+        if (taskAlias !== null && url.searchParams.get(taskQueryParameter) !== taskAlias) return;
+
+        url.searchParams.delete(packageQueryParameter);
+        url.searchParams.delete(taskQueryParameter);
+        window.history.replaceState({}, "", url.href);
+
+    }
+
+    async #openDeepLink() {
+
+        if (this.#infoModalOpen) return;
+
+        const url = new URL(window.location.href);
+        const key = url.searchParams.get(executionQueryParameter);
+
+        // Open independently of the current filters and result page.
+        if (key !== null && this.#deepLinkKey !== key) {
+            this.#deepLinkKey = key;
+            await this.#openExecution(key, true);
+            return;
+        }
+
+        const packageAlias = url.searchParams.get(packageQueryParameter);
+        const taskAlias = url.searchParams.get(taskQueryParameter);
+        const modalKey = `${packageAlias ?? ""}:${taskAlias ?? ""}`;
+
+        if ((!packageAlias && !taskAlias) || this.#deepLinkModal === modalKey || handledInfoDeepLinks.has(modalKey)) return;
+
+        const pkg = this._packages.find(item => item.alias === packageAlias)
+            ?? this._packages.find(item => taskAlias && item.tasks?.some(task => task.alias === taskAlias));
+
+        if (!pkg) return;
+
+        if (taskAlias) {
+            const task = pkg.tasks?.find(item => item.alias === taskAlias);
+            if (!task) return;
+
+            this.#deepLinkModal = modalKey;
+            handledInfoDeepLinks.add(modalKey);
+            await this.#openTaskInfo(pkg, task);
+            return;
+        }
+
+        this.#deepLinkModal = modalKey;
+        handledInfoDeepLinks.add(modalKey);
+        await this.#openPackageInfo(pkg);
     }
 
     async #loadExecution(key) {
@@ -433,19 +505,12 @@ export class LimboTasksDashboardElement extends UmbLitElement {
 
     async #refresh() {
 
-        const url = new URL(window.location.href);
-        const key = url.searchParams.get(executionQueryParameter);
-
-        // Open independently of the current filters and result page.
-        if (key !== null && this.#deepLinkKey !== key) {
-            this.#deepLinkKey = key;
-            this.#openExecution(key, true);
-        }
-
         await Promise.all([
             this.#loadPackages(),
             this.#loadResults()
         ]);
+
+        await this.#openDeepLink();
 
     }
 
@@ -697,7 +762,11 @@ export class LimboTasksDashboardElement extends UmbLitElement {
                         look="secondary"
                         compact
                         label="Package information"
-                        @click=${() => this.#openPackageInfo(pkg)}>
+                        @click=${event => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            this.#openPackageInfo(pkg);
+                        }}>
                         <uui-icon name="icon-info"></uui-icon>
                     </uui-button>
                 </div>
@@ -725,7 +794,11 @@ export class LimboTasksDashboardElement extends UmbLitElement {
                                 look="secondary"
                                 compact
                                 label="Task information"
-                                @click=${() => this.#openTaskInfo(pkg, task)}>
+                                @click=${event => {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    this.#openTaskInfo(pkg, task);
+                                }}>
                                 <uui-icon name="icon-info"></uui-icon>
                             </uui-button>
                         </div>

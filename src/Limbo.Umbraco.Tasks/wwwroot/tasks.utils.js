@@ -148,9 +148,27 @@ export function safeHTML(value, allowedTags = []) {
 }
 
 export const executionQueryParameter = "execution";
+export const packageQueryParameter = "package";
+export const taskQueryParameter = "task";
 
 export function getExecutionUrl(key, href = window.location.href) {
     const url = new URL(href);
     url.searchParams.set(executionQueryParameter, key);
+    return url.href;
+}
+
+export function getPackageUrl(alias, href = window.location.href) {
+    const url = new URL(href);
+    url.searchParams.delete(executionQueryParameter);
+    url.searchParams.delete(taskQueryParameter);
+    url.searchParams.set(packageQueryParameter, alias);
+    return url.href;
+}
+
+export function getTaskUrl(packageAlias, taskAlias, href = window.location.href) {
+    const url = new URL(href);
+    url.searchParams.delete(executionQueryParameter);
+    url.searchParams.set(packageQueryParameter, packageAlias);
+    url.searchParams.set(taskQueryParameter, taskAlias);
     return url.href;
 }
