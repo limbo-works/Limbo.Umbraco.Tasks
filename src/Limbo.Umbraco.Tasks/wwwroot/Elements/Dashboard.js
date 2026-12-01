@@ -919,11 +919,11 @@ export class LimboTasksDashboardElement extends UmbLitElement {
                     <small>${formatDuration(result.duration)}</small>
                 </div>
 
-                <strong>${safeHTML(result.taskName ?? result.name, ["strong", "code", "u"])}</strong>
-
-                ${!this._packageAlias ? html`
-                    <small>${result.packageName ?? result.packageAlias}</small>
-                ` : nothing}
+                <strong>
+                    ${result.packageName ?? result.packageAlias}
+                    &mdash;
+                    ${safeHTML(result.taskName ?? result.name, ["strong", "code", "u"])}
+                </strong>
 
                 ${this.#renderDate(result.startTime ?? result.createDate)}
 
