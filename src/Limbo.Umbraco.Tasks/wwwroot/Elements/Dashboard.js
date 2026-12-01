@@ -1154,6 +1154,17 @@ export class LimboTasksDashboardElement extends UmbLitElement {
             margin-top: 4px;
         }
 
+        .results-panel .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .results-panel .panel-header small {
+            display: inline;
+            margin-top: 0;
+        }
+
         .panel-toolbar {
             padding: 12px;
         }
