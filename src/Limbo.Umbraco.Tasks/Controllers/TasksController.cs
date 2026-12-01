@@ -1,15 +1,20 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Asp.Versioning;
 using Limbo.Umbraco.Tasks.Models;
 using Limbo.Umbraco.Tasks.Models.Api;
+using Limbo.Umbraco.Tasks.Models.Definitions;
 using Limbo.Umbraco.Tasks.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 using Umbraco.Cms.Api.Management.Controllers;
 using Umbraco.Cms.Api.Management.Routing;
@@ -50,6 +55,7 @@ public class TasksController : ManagementApiControllerBase {
             package.Name,
             package.Version,
             package.Description,
+            Assembly = GetAssemblyInfo(package),
             Tasks = _tasksService.GetTasks(package.Alias).Select(task => new {
                 task.Alias,
                 task.Name,
@@ -73,6 +79,7 @@ public class TasksController : ManagementApiControllerBase {
             package.Name,
             package.Version,
             package.Description,
+            Assembly = GetAssemblyInfo(package),
             Tasks = _tasksService.GetTasks(packageAlias).Select(task => new {
                 task.Alias,
                 task.Name,
@@ -83,6 +90,51 @@ public class TasksController : ManagementApiControllerBase {
     }
 
     #endregion
+
+    private static object? GetAssemblyInfo(PackageDefinition package) {
+
+        if (package.Assembly is not {} assembly) return null;
+
+        AssemblyName assemblyName = assembly.GetName();
+
+        return new {
+            Name = assemblyName.Name,
+            FullName = assembly.FullName,
+            Version = assemblyName.Version?.ToString(),
+            InformationalVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0],
+            FileVersion = assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version,
+            Product = assembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product,
+            Company = assembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company,
+            Description = assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description,
+            Copyright = assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright,
+            Metadata = new JObject(
+                assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+                    .Select(attribute => new JProperty(ToFriendlyLabel(attribute.Key), attribute.Value))
+            )
+        };
+
+    }
+
+    private static readonly Dictionary<string, string> _specialWords = new(StringComparer.OrdinalIgnoreCase) {
+        ["nu get"] = "NuGet",
+        ["url"] = "URL",
+        ["umbraco marketplace"] = "Umbraco Marketplace",
+    };
+
+    private static string ToFriendlyLabel(string value) {
+
+        if (string.IsNullOrWhiteSpace(value)) return value;
+
+        value = Regex.Replace(value, @"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ");
+        value = value.ToLowerInvariant();
+
+        foreach (var (word, replacement) in _specialWords) {
+            value = Regex.Replace(value, $@"\b{Regex.Escape(word)}\b", replacement, RegexOptions.IgnoreCase);
+        }
+
+        return char.ToUpperInvariant(value[0]) + value[1..];
+
+    }
 
     #region Task methods
 

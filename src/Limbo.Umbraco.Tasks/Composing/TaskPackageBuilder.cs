@@ -37,8 +37,8 @@ public class TaskPackageBuilder {
         return Builder.AddPackage(package);
     }
 
-    public TaskPackageBuilder AddPackage(string alias, string name, string? version = null, string? description = null) {
-        return Builder.AddPackage(alias, name, version, description);
+    public TaskPackageBuilder AddPackage(string alias, string name, string? version = null, string? description = null, Type? type = null) {
+        return Builder.AddPackage(alias, name, version, description, type);
     }
 
 }

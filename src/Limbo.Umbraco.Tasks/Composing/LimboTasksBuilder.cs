@@ -12,8 +12,8 @@ public class LimboTasksBuilder {
         Services = services;
     }
 
-    public TaskPackageBuilder AddPackage(string alias, string name, string? version = null, string? description = null) {
-        return AddPackage(new PackageDefinition(alias, name, version, description));
+    public TaskPackageBuilder AddPackage(string alias, string name, string? version = null, string? description = null, Type? type = null) {
+        return AddPackage(new PackageDefinition(alias, name, version, description, type));
     }
 
     public TaskPackageBuilder AddPackage(PackageDefinition package) {

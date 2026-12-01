@@ -53,6 +53,10 @@ const executionModal = new UmbModalToken("Limbo.Umbraco.Tasks.ExecutionModal", {
     modal: { type: "sidebar", size: "large" }
 });
 
+const packageInfoModal = new UmbModalToken("Limbo.Umbraco.Tasks.PackageInfoModal", {
+    modal: { type: "sidebar", size: "medium" }
+});
+
 export class LimboTasksDashboardElement extends UmbLitElement {
 
     static properties = {
@@ -286,6 +290,16 @@ export class LimboTasksDashboardElement extends UmbLitElement {
         }
 
         if (result?.deleted && this.isConnected) await this.#loadResults(null);
+
+    }
+
+    async #openPackageInfo(pkg) {
+
+        try {
+            await umbOpenModal(this, packageInfoModal, { data: pkg });
+        } catch {
+            // Closing the modal rejects its promise.
+        }
 
     }
 
@@ -643,21 +657,30 @@ export class LimboTasksDashboardElement extends UmbLitElement {
         return html`
             <div class="package">
 
-                <button
-                    class="navigation-item package-item"
-                    ?data-selected=${selected && !this._taskAlias}
-                    title=${pkg.alias}
-                    @click=${() => this.#select(pkg.alias)}>
+                <div class="package-header">
+                    <button
+                        class="navigation-item package-item"
+                        ?data-selected=${selected && !this._taskAlias}
+                        title=${pkg.alias}
+                        @click=${() => this.#select(pkg.alias)}>
 
-                    <uui-icon name="icon-box"></uui-icon>
+                        <uui-icon name="icon-box"></uui-icon>
 
-                    <div class="navigation-label">
-                        <strong>${pkg.name}</strong>
-                        <small>${pkg.alias}</small>
-                        ${pkg.version ? html`<small>v${pkg.version}</small>` : nothing}
-                    </div>
+                        <div class="navigation-label">
+                            <strong>${pkg.name}</strong>
+                        </div>
 
-                </button>
+                    </button>
+
+                    <uui-button
+                        class="package-info-button"
+                        look="secondary"
+                        compact
+                        label="Package information"
+                        @click=${() => this.#openPackageInfo(pkg)}>
+                        <uui-icon name="icon-info"></uui-icon>
+                    </uui-button>
+                </div>
 
                 <div class="package-tasks">
 
@@ -1187,6 +1210,21 @@ export class LimboTasksDashboardElement extends UmbLitElement {
         .package {
             border-top: 1px solid var(--uui-color-border);
             padding-top: 8px;
+        }
+
+        .package-header {
+            display: flex;
+            align-items: stretch;
+            gap: 4px;
+        }
+
+        .package-item {
+            flex: 1;
+        }
+
+        .package-info-button {
+            flex: 0 0 auto;
+            align-self: stretch;
         }
 
         .package-tasks {
