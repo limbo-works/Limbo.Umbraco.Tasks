@@ -14,6 +14,7 @@ public class TasksComposer : IComposer {
         builder.AddPackageManifestReader<TasksPackageManifestReader>();
 
         builder.Services.AddSingleton<TaskHelper>();
+        builder.Services.AddSingleton(typeof(TaskHelper<>));
         builder.Services.AddSingleton<TaskRegistry>();
         builder.Services.AddSingleton<TasksService>();
         builder.Services.AddSingleton<ITaskResultStore, TaskResultStore>();
